@@ -40,7 +40,7 @@ SAMPLE = {"asus_cdn": "https://cdn.example", "devices": {
 
 def test_shipped_registry_has_all_devices():
     reg = devices.load_registry()["devices"]
-    assert set(reg) == {"10431384", "10431394", "10431eb3"}
+    assert set(reg) == {"10431384", "10431394", "10431eb3", "104317f3"}
     for ssid, dev in reg.items():
         assert ssid == ssid.lower()
         assert dev["name"] and dev["asus_api"].startswith("https://www.asus.com/support/webapi/ProductV2/GetPDDrivers?")
@@ -55,6 +55,18 @@ def test_shipped_registry_has_all_devices():
     assert reg["10431eb3"]["package"]["size"] == 8807856
     assert reg["10431384"]["package"]["version"] == "V11.130.1340.46"
     assert reg["10431394"]["package"] == reg["10431384"]["package"]
+
+def test_rc71l_entry_uses_its_own_rog_tuf_package():
+    reg = devices.load_registry()["devices"]
+    dev = reg["104317f3"]
+    assert dev["name"] == "ROG Ally (RC71L)"
+    assert "cpu=RC71L" in dev["asus_api"]
+    assert dev["package"]["version"] == "V3.30704.742.0"
+    assert dev["package"]["sha256"] == "40811b4b1cca849d1dad9000bee2fefd7b91aedf42572f3c9afb4dcc0ef7df66"
+    assert dev["package"]["size"] == 8842672
+    # not the Xbox Ally package
+    assert dev["package"]["sha256"] != reg["10431384"]["package"]["sha256"]
+
 
 
 def test_lookup_is_case_insensitive(tmp_path, monkeypatch):
