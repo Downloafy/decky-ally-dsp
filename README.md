@@ -1,7 +1,7 @@
 # Ally DSP
 
 Decky Loader plugin that brings the Dolby speaker tuning of the ASUS ROG Ally
-handhelds (ROG Xbox Ally X, ROG Xbox Ally, ROG Ally X) to SteamOS. On Windows the
+handhelds (ROG Ally (2023), ROG Xbox Ally X, ROG Xbox Ally, ROG Ally X) to SteamOS. On Windows the
 built-in speakers are shaped by Dolby Atmos; on SteamOS they play untreated.
 Ally DSP downloads the public ASUS Dolby driver package for the detected device,
 extracts the tuning for the installed codec, converts it with
@@ -29,6 +29,7 @@ keep working, headphones pause the chain.
 |---|---|---|
 | ROG Xbox Ally X (RC73XA) | 1043:1384 | developed and tested on SteamOS 3.8.16 |
 | ROG Xbox Ally (RC73YA) | 1043:1394 | tuning is in the same ASUS package, untested |
+| ROG Ally (2023, RC71L) | 1043:17F3 | ALC294 + 2× CS35L41; tuning extraction verified, sound untested |
 | ROG Ally X (2024, RC72LA) | 1043:1EB3 | tested on SteamOS 3.8.28 by a contributor |
 
 Each device has its own entry in `defaults/fallback-sources.json`: the ASUS
@@ -53,7 +54,7 @@ in the plugin; `install.sh` can be re-run at any time.
 ## How it works
 
 ```
-game → PipeWire → [Ally DSP: convolver → LSP PEQ → LSP multiband compressor → LSP autogain → LSP limiter] → speaker sink → ALC294 → 2× TAS2781 → speakers
+game → PipeWire → [Ally DSP: convolver → LSP PEQ → LSP multiband compressor → LSP autogain → LSP limiter] → speaker sink → ALC294 → speaker amps (2× TAS2781 or 2× CS35L41) → speakers
 ```
 
 The chain runs in its own `pipewire -c` process (`~/.config/systemd/user/ally-dsp.service`),
