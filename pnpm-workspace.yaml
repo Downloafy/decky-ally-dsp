@@ -1,4 +1,2 @@
-peerDependencyRules:
-  ignoreMissing:
-    - react
-    - react-dom
+packages:
+  - "."
