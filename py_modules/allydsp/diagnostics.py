@@ -43,13 +43,15 @@ def collect() -> Dict[str, Any]:
     st = settings.load()
     st_public = dict(st)
     st_public["perApp"] = {k: v for k, v in (st.get("perApp") or {}).items()}
+    amp = hardware.amp_status(codec) if codec else {}
     return {
         "plugin_version": plugin_version(),
         "os": os_release(),
         "kernel": hw.get("kernel"),
         "dmi": hw.get("dmi"),
         "codec": codec,
-        "tas": hardware.tas_controls(codec["card"]) if codec else {},
+        "tas": hardware.tas_controls(codec["card"]) if codec and amp.get("type") == "tas2781" else {},
+        "amp": amp,
         "sink": hw.get("sink"),
         "route": hw.get("route"),
         "pipewire": tool_version(["pipewire", "--version"]),
@@ -75,8 +77,14 @@ def render_text(d: Dict[str, Any]) -> str:
     lines.append(f"Device: {dmi.get('sys_vendor')} {dmi.get('product_name')} (BIOS {dmi.get('bios_version')})")
     c = d.get("codec") or {}
     lines.append(f"Codec: {c.get('codec')} vendor={c.get('vendor_id')} ssid={c.get('ssid')} supported={c.get('supported')} ({c.get('model')})")
-    tas = d.get("tas") or {}
-    lines.append(f"TAS2781 driver bound: {tas.get('bound')} controls={json.dumps(tas.get('controls'))}")
+    amp = d.get("amp") or {}
+    if amp.get("type") == "cs35l41":
+        found = amp.get("devices") or []
+        names = ", ".join(f"{a['name']}={'bound' if a['bound'] else 'unbound'}" for a in found)
+        lines.append(f"CS35L41 amps bound: {amp.get('bound')} count={len(found)} [{names}]")
+    else:
+        tas = d.get("tas") or {}
+        lines.append(f"TAS2781 driver bound: {tas.get('bound')} controls={json.dumps(tas.get('controls'))}")
     lines.append(f"Sink: {(d.get('sink') or {}).get('name')}  route: {json.dumps(d.get('route'))}")
     lines.append(f"PipeWire: {d.get('pipewire')}  WirePlumber: {d.get('wireplumber')}")
     lv2 = d.get("lv2") or {}

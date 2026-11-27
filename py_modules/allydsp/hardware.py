@@ -176,14 +176,56 @@ def tas_controls(card: int) -> Dict[str, Any]:
     return out
 
 
+I2C_DEVICES = "/sys/bus/i2c/devices"
+
+
+def i2c_amps(driver: str, base: str = I2C_DEVICES) -> List[Dict[str, Any]]:
+    """I2C amplifier clients for an HDA component driver, with whether a driver is bound to each."""
+    try:
+        names = sorted(n for n in os.listdir(base) if driver in n)
+    except OSError:
+        return []
+    return [{"name": n, "bound": os.path.exists(os.path.join(base, n, "driver"))} for n in names]
+
+
+def amp_status(codec: Optional[Dict[str, Any]], base: str = I2C_DEVICES) -> Dict[str, Any]:
+    """Amplifier family for the codec's device and, for CS35L41, whether its amps are bound."""
+    kind = devices.amp_type(codec.get("ssid")) if codec else devices.DEFAULT_AMP
+    if kind != "cs35l41":
+        return {"type": kind}
+    amps = i2c_amps("cs35l41-hda", base)
+    return {"type": kind, "devices": amps, "bound": bool(amps) and all(a["bound"] for a in amps)}
+
+
+LV2LS_NOT_FOUND = 127
+
+
+def _manifest_uris(lv2_dir: str) -> Dict[str, Any]:
+    """Plugin URIs listed in the bundled LSP manifest, and whether its binary (.so) is present.
+    Used when lv2ls is unavailable; PipeWire loads LV2 through the lilv library, not that tool."""
+    bundle = os.path.join(lv2_dir, "lsp-plugins.lv2")
+    try:
+        with open(os.path.join(bundle, "manifest.ttl"), "r", encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        has_binary = any(n.endswith(".so") for n in os.listdir(bundle))
+    except OSError:
+        return {"uris": set(), "has_binary": False}
+    return {"uris": set(re.findall(r"<(http[^>\s]+)>", text)), "has_binary": has_binary}
+
+
 def lv2_check(lv2_dir: str = paths.LV2_DIR) -> Dict[str, Any]:
     env_extra = {"LV2_PATH": f"{lv2_dir}:/usr/lib/lv2"}
     r = run(["lv2ls"], timeout=30, env=_with(env_extra))
+    bundle_present = os.path.isdir(os.path.join(lv2_dir, "lsp-plugins.lv2"))
+    if r.rc == LV2LS_NOT_FOUND:
+        found = _manifest_uris(lv2_dir)
+        missing = [u for u in LSP_URIS if u not in found["uris"]]
+        return {"ok": not missing and found["has_binary"], "missing": missing, "lv2ls_rc": r.rc,
+                "lv2_dir": lv2_dir, "bundle_present": bundle_present, "calf": False, "method": "manifest"}
     present = set(r.out.split()) if r.ok else set()
     missing = [u for u in LSP_URIS if u not in present]
     return {"ok": not missing and r.ok, "missing": missing, "lv2ls_rc": r.rc, "lv2_dir": lv2_dir,
-            "bundle_present": os.path.isdir(os.path.join(lv2_dir, "lsp-plugins.lv2")),
-            "calf": CALF_SATURATOR_URI in present}
+            "bundle_present": bundle_present, "calf": CALF_SATURATOR_URI in present, "method": "lv2ls"}
 
 
 def _with(extra: Dict[str, str]) -> Dict[str, str]:

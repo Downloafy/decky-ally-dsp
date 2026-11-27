@@ -51,3 +51,12 @@ def supported_ssids() -> List[str]:
 def display_name(ssid: Any) -> Optional[str]:
     dev = lookup(ssid)
     return dev.get("name") if dev else None
+
+
+DEFAULT_AMP = "tas2781"
+
+
+def amp_type(ssid: Any) -> str:
+    """Speaker amplifier family for this device; entries without an "amp" key are TAS2781."""
+    dev = lookup(ssid)
+    return str((dev or {}).get("amp") or DEFAULT_AMP).lower()

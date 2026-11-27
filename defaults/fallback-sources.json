@@ -27,6 +27,20 @@
         "size": 10827184
       }
     },
+        "104317f3": {
+      "name": "ROG Ally (RC71L)",
+      "amp": "cs35l41",
+      "_comment": "Original 2023 Ally: ALC294 with 2x CS35L41 amps. Generic ROG/TUF Dolby package; contains the 104317F3 tuning.",
+      "asus_api": "https://www.asus.com/support/webapi/ProductV2/GetPDDrivers?website=us&model=rog+ally+%EF%BC%882023%EF%BC%89&pdhashedid=&pdid=99999&cpu=RC71L&osid=52&siteID=www&sitelang=",
+      "package": {
+        "title": "Dolby Atmos driver",
+        "version": "V3.30704.742.0",
+        "release_date": "2024/09/13",
+        "url": "https://dlcdnets.asus.com/pub/ASUS/IOTHMD/Image/Software/SoftwareandUtility/16169/DolbyAtmosdriverforROG_TUF_ASUS_Z_V3.30704.742.0_16169_4.exe",
+        "sha256": "40811b4b1cca849d1dad9000bee2fefd7b91aedf42572f3c9afb4dcc0ef7df66",
+        "size": 8842672
+      }
+    },
     "10431eb3": {
       "name": "ROG Ally X (RC72LA)",
       "_comment": "The ASUS API answers for this model only when the query also has cpu=RC72LA.",
